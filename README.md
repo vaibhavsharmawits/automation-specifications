@@ -157,3 +157,5 @@ Supported actions and API orchestration properties:
 ## Use Cases in this version
 
   - HOME&KITCHEN
+
+<!-- workflow re-run trigger: no functional change -->
