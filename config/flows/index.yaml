@@ -69,6 +69,7 @@ flows:
     tags:
       - WORKBENCH
       - MANDATORY
+      - REPORTABLE
     description: A complete grocery delivery transaction lifecycle covering order placement and confirmation, integrated with an Item Group Management (IGM) process for handling order issues and resolution.
     config:
       $ref: ./GROCERY/Delivery_Flow_With_IGM_v-1_0_0_.yaml
@@ -84,11 +85,20 @@ flows:
     config:
       $ref: ./GROCERY/Delivery_Flow_With_IGM_v-2_0_0_.yaml
   - type: playground
+    id: Delivery_Flow_With_IGM_Error(v-2.0.0)
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+    description: A prepaid GROCERY order delivered end to end, after which the buyer app (BAP) raises an IGM 2.0.0 issue whose ORDER ref points to an order_id that does not exist or does not match the transaction. The seller app (BPP) must reply on_issue with error IGM002 (order_id does not exist/ mismatched).
+    config:
+      $ref: ./GROCERY/Delivery_Flow_With_IGM_Error_v-2_0_0_.yaml
+  - type: playground
     id: Delivery_Flow_With_IGM_No_Action(v-2.0.0)
     usecase: GROCERY
     tags:
       - WORKBENCH
       - MANDATORY
+      - REPORTABLE
     description: Standard grocery delivery transaction flow featuring order initiation, confirmation, real-time tracking, and multi-stage issue resolution via the IGM framework.
     config:
       $ref: ./GROCERY/Delivery_Flow_With_IGM_No_Action_v-2_0_0_.yaml
@@ -131,6 +141,7 @@ flows:
     tags:
       - WORKBENCH
       - OPTIONAL
+      - REPORTABLE
     description: A grocery retail scenario exercising the incremental catalog refresh pull mechanism through repeated search requests and responses to ensure the BPP's product availability and pricing are synchronized.
     config:
       $ref: ./GROCERY/Discovery_Flow_incremental_catalog_refresh_pull.yaml
@@ -150,15 +161,27 @@ flows:
     tags:
       - WORKBENCH
       - OPTIONAL
+      - REPORTABLE
     description: A complete grocery order lifecycle incorporating multi-option fulfillment selection, order initiation, confirmation, and a comprehensive tracking sequence through multiple status updates.
     config:
       $ref: ./GROCERY/Multi_Option_Fulfillment_Flow.yaml
+  - type: playground
+    id: Offers_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      - MANDATORY
+      - REPORTABLE
+    description: "End-to-end grocery order with offers: the seller publishes discount, buyXgetY, freebie and slab offers in its catalog, the buyer selects or opts out of them, and the quote carries the applied offers from on_select to on_confirm."
+    config:
+      $ref: ./GROCERY/Offers_Flow.yaml
   - type: playground
     id: Out_Of_Stock_Flow
     usecase: GROCERY
     tags:
       - WORKBENCH
       - MANDATORY
+      - REPORTABLE
     description: A transaction flow managing grocery order fulfillment where an item becomes unavailable post-selection, requiring status updates and tracking to handle the out-of-stock scenario through to completion.
     config:
       $ref: ./GROCERY/Out_Of_Stock_Flow.yaml
@@ -236,3 +259,124 @@ flows:
     description: A grocery catalog validation scenario where a search request is processed and subsequently rejected due to catalog discrepancies or compliance failures.
     config:
       $ref: ./GROCERY/Catalog_Rejection_Flow.yaml
+
+  # _______________IGM seller-raised _______________
+
+  - type: playground
+    id: Delivery_Flow_With_IGM_Seller_Raised(v-1.0.0)
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 1.0.0 issue (source type SELLER) against the buyer app (BAP) for a settlement shortfall. The buyer app acknowledges and resolves it, and the seller app closes the issue. Same steps as the IGM 1.0.0 flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Delivery_Flow_With_IGM_Seller_Raised_v-1_0_0_.yaml
+
+  - type: playground
+    id: Delivery_Flow_With_IGM_Seller_Raised(v-2.0.0)
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The buyer app asks for more information, proposes resolution options, and resolves the issue once the seller app accepts one; the seller app then closes it. Same steps as the IGM 2.0.0 flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Delivery_Flow_With_IGM_Seller_Raised_v-2_0_0_.yaml
+
+  - type: playground
+    id: Delivery_Flow_With_IGM_Seller_Raised_No_Action(v-2.0.0)
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The buyer app finds the payout correct and proposes NO_ACTION, which the seller app accepts before closing the issue. Same steps as the IGM 2.0.0 No Action flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Delivery_Flow_With_IGM_Seller_Raised_No_Action_v-2_0_0_.yaml
+
+  - type: playground
+    id: Delivery_Flow_With_IGM_Seller_Raised_Rejection(v-2.0.0)
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Delivery_Flow_With_IGM_Seller_Raised_Rejection_v-2_0_0_.yaml
+
+
+
+   # __________________STANDARD TERMS___________________
+
+  - type: playground
+    id: Order_Not_Confirmed_Seller_Side_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Order_Not_Confirmed_Seller_Side_Flow.yaml
+  - type: playground
+    id: Order_Not_Confirmed_Buyer_Side_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Order_Not_Confirmed_Buyer_Side_Flow.yaml    
+  - type: playground
+    id: SNP_Rejects_Created_Order
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/SNP_Rejects_Created_Order.yaml
+  - type: playground
+    id: Seller_Cancellation_Before_Shipment_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Seller_Cancellation_Before_Shipment_Flow.yaml
+  - type: playground
+    id: On_Confirm_Rejection_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/On_Confirm_Rejection_Flow.yaml
+  - type: playground
+    id: Cancellation_Refused_Flow
+    usecase: GROCERY
+    tags:
+      - WORKBENCH
+      # - PRAMAAN
+      # - MANDATORY
+      # - REPORTABLE
+    description: A prepaid order delivered end to end, after which the seller app (BPP) raises an IGM 2.0.0 issue against the buyer app (BAP) for a settlement shortfall. The seller app rejects the first resolution, escalates after the second, accepts the grievance officer's resolution and closes the issue. Same steps as the IGM 2.0.0 Rejection flow with the seller app as the complainant.
+    config:
+      $ref: ./GROCERY/Cancellation_Refused_Flow.yaml              

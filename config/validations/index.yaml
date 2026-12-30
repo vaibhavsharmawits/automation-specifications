@@ -518,6 +518,7 @@ _TESTS_:
                 - serviceability
                 - order_value
                 - np_fees
+                - cod_policy
               _RETURN_: attr all in var_enum
             - _NAME_: PROVIDERS_FULFILLMENTS
               _RETURN_:
@@ -1334,6 +1335,45 @@ _TESTS_:
                         - percent
                         - amount
                       _RETURN_: attr all in var_enum
+                - _NAME_: TAGS_PROVIDERS_COD_POLICY
+                  _RETURN_:
+                    - _NAME_: TAGS_PROVIDER_COD_POLICY_VALID_TAGS
+                      _CONTINUE_: "!(attr are present)"
+                      attr: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].list[*].code
+                      tag_enum:
+                        - min_order_value
+                        - max_order_value
+                        - flat_fee
+                        - fee_percent
+                      _RETURN_: attr all in tag_enum
+                    - _NAME_: TAGS_PROVIDERS_COD_POLICY_MIN_ORDER_VALUE
+                      _CONTINUE_: "!(cod_policy are present)"
+                      cod_policy: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].code
+                      attr: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].list[?(@.code=='min_order_value')].value
+                      reg:
+                        - ^\\d+(\\.\\d{1,2})?$
+                      _RETURN_: attr are present && attr follow regex reg
+                    - _NAME_: TAGS_PROVIDERS_COD_POLICY_MAX_ORDER_VALUE
+                      _CONTINUE_: "!(cod_policy are present)"
+                      cod_policy: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].code
+                      attr: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].list[?(@.code=='max_order_value')].value
+                      reg:
+                        - ^\\d+(\\.\\d{1,2})?$
+                      _RETURN_: attr are present && attr follow regex reg
+                    - _NAME_: TAGS_PROVIDERS_COD_POLICY_FLAT_FEE
+                      _CONTINUE_: "!(cod_policy are present)"
+                      cod_policy: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].code
+                      attr: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].list[?(@.code=='flat_fee')].value
+                      reg:
+                        - ^\\d+(\\.\\d{1,2})?$
+                      _RETURN_: attr are present && attr follow regex reg
+                    - _NAME_: TAGS_PROVIDERS_COD_POLICY_FEE_PERCENT
+                      _CONTINUE_: "!(cod_policy are present)"
+                      cod_policy: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].code
+                      attr: $.message.catalog['bpp/providers'][*].tags[?(@.code=='cod_policy')].list[?(@.code=='fee_percent')].value
+                      reg:
+                        - ^\\d+(\\.\\d{1,2})?$
+                      _RETURN_: attr are present && attr follow regex reg
         - _NAME_: CATALOG_BPP_FULFILLMENTS
           _RETURN_:
             - _NAME_: BPP_FULFILLMENTS_TYPE
@@ -1610,6 +1650,29 @@ _TESTS_:
                 - yes
                 - no
               _RETURN_: attr all in var_enum
+        - _NAME_: ORDER_TAGS_COD_FEE
+          _RETURN_:
+            - _NAME_: ORDER_TAGS_COD_FEE_VALID_TAGS
+              _CONTINUE_: "!(attr are present)"
+              attr: $.message.order.tags[?(@.code=='cod_fee')].list[*].code
+              tag_enum:
+                - currency
+                - amount
+              _RETURN_: attr all in tag_enum
+            - _NAME_: ORDER_TAGS_COD_FEE_CURRENCY
+              _CONTINUE_: "!(cod_fee are present)"
+              cod_fee: $.message.order.tags[?(@.code=='cod_fee')].code
+              attr: $.message.order.tags[?(@.code=='cod_fee')].list[?(@.code=='currency')].value
+              var_enum:
+                - INR
+              _RETURN_: attr are present && attr all in var_enum
+            - _NAME_: ORDER_TAGS_COD_FEE_AMOUNT
+              _CONTINUE_: "!(cod_fee are present)"
+              cod_fee: $.message.order.tags[?(@.code=='cod_fee')].code
+              attr: $.message.order.tags[?(@.code=='cod_fee')].list[?(@.code=='amount')].value
+              reg:
+                - ^\\d+(\\.\\d{1,2})?$
+              _RETURN_: attr are present && attr follow regex reg
         - _NAME_: ERROR
           _RETURN_:
             - _NAME_: ERROR_TYPE
@@ -1858,6 +1921,7 @@ _TESTS_:
                         - misc
                         - discount
                         - offer
+                        - cod
                       _RETURN_: attr all in var_enum
                     - _NAME_: BREAKUP_ITEM_PRICE_CURRENCY
                       attr: $.message.order.quote.breakup[*].price.currency
@@ -1988,6 +2052,7 @@ _TESTS_:
               valid:
                 - bpp_terms
                 - bpp_collect
+                - channel_margin
               _RETURN_: attr all in valid
             - _NAME_: TAGS_BPP_TERMS
               _RETURN_: &a7
@@ -2185,6 +2250,7 @@ _TESTS_:
                 - bap_terms
                 - bnp_receivables_claim
                 - bpp_terms
+                - cod_collection
               _RETURN_: attr all in valid
             - _NAME_: TAGS_BAP_TERMS
               _RETURN_:
@@ -2228,6 +2294,21 @@ _TESTS_:
                     - currency
                     - value
                   _RETURN_: attr all in valid
+            - _NAME_: TAGS_COD_COLLECTION
+              _RETURN_:
+                - _NAME_: TAGS_COD_COLLECTION_VALID_TAGS
+                  _CONTINUE_: "!(attr are present)"
+                  attr: $.message.order.tags[?(@.code=='cod_collection')].list[*].code
+                  valid:
+                    - amount
+                  _RETURN_: attr all in valid
+                - _NAME_: TAGS_COD_COLLECTION_AMOUNT
+                  _CONTINUE_: "!(cod_collection are present)"
+                  cod_collection: $.message.order.tags[?(@.code=='cod_collection')].code
+                  attr: $.message.order.tags[?(@.code=='cod_collection')].list[?(@.code=='amount')].value
+                  reg:
+                    - ^\\d+(\\.\\d{1,2})?$
+                  _RETURN_: attr are present && attr follow regex reg
   on_confirm:
     - _NAME_: ON_CONFIRM_CONTEXT
       _DESCRIPTION_: Validate on_confirm context
@@ -2384,7 +2465,7 @@ _TESTS_:
               attr: $.message.order.fulfillments[*].id
               _RETURN_: attr are present
             - _NAME_: FULFILLMENTS_STATE_DESCRIPTOR_CODE
-              attr: $.message.order.fulfillments[*].state.descriptor.code
+              attr: $.message.order.fulfillments[?(@.type!='Return')].state.descriptor.code
               var_enum:
                 - Pending
                 - Packed
@@ -2397,6 +2478,18 @@ _TESTS_:
                 - RTO-Disposed
                 - RTO-Delivered
               _RETURN_: attr are present && attr all in var_enum
+            - _NAME_: FULFILLMENTS_RETURN_STATE_DESCRIPTOR_CODE
+              _CONTINUE_: "!(attr are present)"
+              attr: $.message.order.fulfillments[?(@.type=='Return')].state.descriptor.code
+              var_enum:
+                - Return_Initiated
+                - Return_Approved
+                - Return_Pick_Failed
+                - Return_Picked
+                - Return_Delivered
+                - Return_Rejected
+                - Liquidated
+              _RETURN_: attr all in var_enum
             - _NAME_: FULFILLMENTS_TYPE
               attr: $.message.order.fulfillments[*].type
               _RETURN_: attr are present
@@ -2790,6 +2883,40 @@ _TESTS_:
                   _CONTINUE_: "!(attr are present)"
                   attr: $.message.order.payment['@ondc/org/settlement_details'][*].settlement_status
                   _RETURN_: attr are present
+            - _NAME_: PAYMENT_TIME_TIMESTAMP
+              _CONTINUE_: "!(attr are present)"
+              attr: $.message.order.payment.time.timestamp
+              pattern:
+                - ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$
+              _RETURN_: attr follow regex pattern
+            - _NAME_: PAYMENT_TIME_TIMESTAMP_ON_COLLECTION
+              _DESCRIPTION_: payment.time.timestamp is the actual time the cash was collected, required once an ON-FULFILLMENT order is PAID
+              attr: $.message.order.payment.time.timestamp
+              payStatus: $.message.order.payment.status
+              payType: $.message.order.payment.type
+              paid:
+                - PAID
+              onFulfillment:
+                - ON-FULFILLMENT
+              _CONTINUE_: "!(payStatus all in paid) || !(payType all in onFulfillment)"
+              _RETURN_: attr are present
+        - _NAME_: ORDER_TAGS
+          _RETURN_:
+            - _NAME_: TAGS_COD_COLLECTION
+              _RETURN_:
+                - _NAME_: TAGS_COD_COLLECTION_VALID_TAGS
+                  _CONTINUE_: "!(attr are present)"
+                  attr: $.message.order.tags[?(@.code=='cod_collection')].list[*].code
+                  valid:
+                    - amount
+                  _RETURN_: attr all in valid
+                - _NAME_: TAGS_COD_COLLECTION_AMOUNT
+                  _CONTINUE_: "!(cod_collection are present)"
+                  cod_collection: $.message.order.tags[?(@.code=='cod_collection')].code
+                  attr: $.message.order.tags[?(@.code=='cod_collection')].list[?(@.code=='amount')].value
+                  reg:
+                    - ^\\d+(\\.\\d{1,2})?$
+                  _RETURN_: attr are present && attr follow regex reg
         - _NAME_: ORDER_DOCUMENTS
           _RETURN_:
             - _NAME_: DOCUMENTS_URL
@@ -3826,6 +3953,7 @@ _TESTS_:
                         - misc
                         - discount
                         - offer
+                        - cod
                       _RETURN_: attr all in var_enum
                     - _NAME_: BREAKUP_ITEM_PRICE_CURRENCY
                       attr: $.message.order.quote.breakup[*].price.currency
@@ -3923,12 +4051,10 @@ _TESTS_:
           attr: $.context.domain
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_COUNTRY
-          attr:
-            - $.context.location.country.code
+          attr: $.context.country
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_CITY
-          attr:
-            - $.context.location.city.code
+          attr: $.context.city
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_TRANSACTION_ID
           attr: $.context.transaction_id
@@ -3943,8 +4069,7 @@ _TESTS_:
           attr: $.context.timestamp
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_VERSION
-          attr:
-            - $.context.version
+          attr: $.context.core_version
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_BAP_URI
           attr: $.context.bap_uri
@@ -3960,9 +4085,6 @@ _TESTS_:
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_TTL
           attr: $.context.ttl
-          _RETURN_: attr are present
-        - _NAME_: VALID_CONTEXT_COUNTRY_CODE
-          attr: $.context.country
           _RETURN_: attr are present
     - _NAME_: ISSUE_VALIDATION_VERSION_200
       action:
@@ -3987,7 +4109,7 @@ _TESTS_:
           _RETURN_: attr are present && attr all in enumList
           enumList:
             - ISSUE
-            - GREVIENCE
+            - GRIEVANCE
             - DISPUTE
         - _NAME_: REQUIRED_MESSAGE_CREATED_AT
           attr: $.message.issue.created_at
@@ -4091,7 +4213,7 @@ _TESTS_:
         - _NAME_: VALID_ENUM_MESSAGE_LEVEL
           enumList:
             - ISSUE
-            - GREVIENCE
+            - GRIEVANCE
             - DISPUTE
           enumPath: $.message.issue.level
           _CONTINUE_: "!(enumPath are present)"
@@ -4135,76 +4257,79 @@ _TESTS_:
         - _NAME_: ISSUE_VALIDATION_OPEN
           action:
             - issue
-          _SCOPE_: $.message.issue[?(@.status=='OPEN')]
+          usecasepath: $.message.issue.status
+          status: 
+            - OPEN
+          _CONTINUE_: '!(usecasepath all in status)'
           _RETURN_:
+            # Mandatory fields ONLY for OPEN
             - _NAME_: REQUIRED_ISSUE_ID
               attr: $.message.issue.id
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ISSUE_STATUS
               attr: $.message.issue.status
               validValues:
                 - OPEN
                 - CLOSED
-              _RETURN_: attr all in validValues
+              _RETURN_: attr all in validValues    
+
             - _NAME_: REQUIRED_ISSUE_CATEGORY
               attr: $.message.issue.category
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ISSUE_SUB_CATEGORY
               attr: $.message.issue.sub_category
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_COMPLAINANT_PERSON_NAME
               attr: $.message.issue.complainant_info.person.name
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_COMPLAINANT_CONTACT_PHONE
               attr: $.message.issue.complainant_info.contact.phone
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ORDER_ID
               attr: $.message.issue.order_details.id
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ORDER_ITEMS
               attr: $.message.issue.order_details.items[*].id
               _RETURN_: attr are present
-            - _NAME_: REQUIRED_ORDER_ITEMS_QUANTITY
-              attr: $.message.issue.order_details.items[*].quantity
-              _RETURN_: attr are present
-            - _NAME_: REQUIRED_FULFILLMENT_ID
-              attr: $.message.issue.order_details.fulfillments[*].id
-              _RETURN_: attr are present
+
             - _NAME_: REQUIRED_PROVIDER_ID
               attr: $.message.issue.order_details.provider_id
               _RETURN_: attr are present
-            - _NAME_: REQUIRED_DESCRIPTION
-              attr:
-                - $.message.issue.description
-              _RETURN_: attr are present
+
             - _NAME_: REQUIRED_DESCRIPTION_SHORT
-              attr:
-                - $.message.issue.description.short_desc
+              attr: $.message.issue.description.short_desc
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_DESCRIPTION_LONG
-              attr:
-                - $.message.issue.description.long_desc
+              attr: $.message.issue.description.long_desc
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_DESCRIPTION_ADDITIONAL_URL
-              attr:
-                - $.message.issue.description.additional_desc.url
+              attr: $.message.issue.description.additional_desc.url
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_DESCRIPTION_ADDITIONAL_CONTENT_TYPE
-              attr:
-                - $.message.issue.description.additional_desc.content_type
+              attr: $.message.issue.description.additional_desc.content_type
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_DESCRIPTION_IMAGES
-              attr:
-                - $.message.issue.description.images
-              _RETURN_: attr are present
+              attr: $.message.issue.description.images[*]
+              _RETURN_: attr are present  
+
             - _NAME_: REQUIRED_EXPECTED_RESPONSE_TIME
-              attr:
-                - $.message.issue.expected_response_time.duration
+              attr: $.message.issue.expected_response_time.duration
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_EXPECTED_RESOLUTION_TIME
-              attr:
-                - $.message.issue.expected_resolution_time.duration
+              attr: $.message.issue.expected_resolution_time.duration
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ISSUE_ACTIONS_OPEN
               attr: $.message.issue.issue_actions.complainant_actions[*].complainant_action
               validValues:
@@ -4212,26 +4337,33 @@ _TESTS_:
                 - CLOSE
                 - ESCALATE
               _RETURN_: attr all in validValues
+
             - _NAME_: REQUIRED_CREATED_AT
               attr: $.message.issue.created_at
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_UPDATED_AT
               attr: $.message.issue.updated_at
               _RETURN_: attr are present
         - _NAME_: ISSUE_VALIDATION_CLOSED
           action:
-            - issue
-          _SCOPE_: $.message.issue[?(@.status=='CLOSED')]
+              - issue
+          usecasepath: $.message.issue.status
+          status: 
+            - CLOSED
+          _CONTINUE_: '!(usecasepath all in status)'
           _RETURN_:
             - _NAME_: REQUIRED_ISSUE_ID_CLOSED
               attr: $.message.issue.id
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_ISSUE_STATUS
               attr: $.message.issue.status
               validValues:
                 - OPEN
                 - CLOSED
-              _RETURN_: attr all in validValues
+              _RETURN_: attr all in validValues    
+
             - _NAME_: REQUIRED_ISSUE_ACTIONS_CLOSED
               attr: $.message.issue.issue_actions.complainant_actions[*].complainant_action
               validValues:
@@ -4242,9 +4374,11 @@ _TESTS_:
             - _NAME_: REQUIRED_CREATED_AT_CLOSED
               attr: $.message.issue.created_at
               _RETURN_: attr are present
+
             - _NAME_: REQUIRED_UPDATED_AT_CLOSED
               attr: $.message.issue.updated_at
               _RETURN_: attr are present
+  
   on_issue:
     - _NAME_: REQUIRED_CONTEXT_FIELDS
       _RETURN_:
@@ -4252,12 +4386,10 @@ _TESTS_:
           attr: $.context.domain
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_COUNTRY
-          attr:
-            - $.context.location.country.code
+          attr: $.context.country
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_CITY
-          attr:
-            - $.context.location.city.code
+          attr: $.context.city
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_TRANSACTION_ID
           attr: $.context.transaction_id
@@ -4272,8 +4404,7 @@ _TESTS_:
           attr: $.context.timestamp
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_VERSION
-          attr:
-            - $.context.version
+          attr: $.context.core_version
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_BAP_URI
           attr: $.context.bap_uri
@@ -4289,15 +4420,12 @@ _TESTS_:
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_TTL
           attr: $.context.ttl
-          _RETURN_: attr are present
-        - _NAME_: VALID_CONTEXT_COUNTRY_CODE
-          attr: $.context.country
-          _RETURN_: attr are present
+          _RETURN_: attr are present 
     - _NAME_: ON_ISSUE_VALIDATION_VERSION_200
       action:
         - on_issue
       _SCOPE_: $.message.issue.actions
-      _RETURN_:
+      _RETURN_:  
         - _NAME_: REQUIRED_MESSAGE_ID
           attr: $.message.issue.id
           _RETURN_: attr are present
@@ -4316,14 +4444,14 @@ _TESTS_:
           _RETURN_: attr are present && attr all in enumList
           enumList:
             - ISSUE
-            - GREVIENCE
+            - GRIEVANCE
             - DISPUTE
         - _NAME_: REQUIRED_MESSAGE_CREATED_AT
           attr: $.message.issue.created_at
-          _RETURN_: attr are present
+          _RETURN_: attr are present 
         - _NAME_: REQUIRED_MESSAGE_UPDATED_AT
           attr: $.message.issue.updated_at
-          _RETURN_: attr are present
+          _RETURN_: attr are present 
         - _NAME_: REQUIRED_MESSAGE_REF_ID
           attr: $.message.issue.refs[*].ref_id
           _RETURN_: attr are present
@@ -4343,12 +4471,10 @@ _TESTS_:
             - CUSTOMER
             - AGENT
         - _NAME_: REQUIRED_EXPECTED_RESPONSE_TIME
-          attr:
-            - $.message.issue.expected_response_time.duration
+          attr: $.message.issue.expected_response_time.duration
           _RETURN_: attr are present
         - _NAME_: REQUIRED_EXPECTED_RESOLUTION_TIME
-          attr:
-            - $.message.issue.expected_resolution_time.duration
+          attr: $.message.issue.expected_resolution_time.duration
           _RETURN_: attr are present
         - _NAME_: REQUIRED_MESSAGE_ID_10
           attr: $.message.issue.actors[*].id
@@ -4366,7 +4492,7 @@ _TESTS_:
             - INTERFACING_NP_GRO
             - COUNTERPARTY_NP_GRO
             - CASCADED_NP_GRO
-            - CONSUMER
+            - CONSUMER  
         - _NAME_: REQUIRED_MESSAGE_NAME_13
           attr: $.message.issue.actors[*].info.person.name
           _RETURN_: attr are present
@@ -4375,7 +4501,7 @@ _TESTS_:
           _RETURN_: attr are present
         - _NAME_: REQUIRED_MESSAGE_EMAIL
           attr: $.message.issue.actors[*].info.contact.email
-          _RETURN_: attr are present
+          _RETURN_: attr are present 
         - _NAME_: REQUIRED_MESSAGE_ID_25
           attr: $.message.issue.actions[*].id
           _RETURN_: attr are present
@@ -4390,12 +4516,12 @@ _TESTS_:
           _RETURN_: attr are present
         - _NAME_: REQUIRED_MESSAGE_ACTION_BY
           attr: $.message.issue.actions[*].action_by
-          _RETURN_: attr are present
+          _RETURN_: attr are present                
     - _NAME_: ON_ISSUE_VALIDATION_VERSION_100
       action:
         - on_issue
       _SCOPE_: $.message.issue.issue_actions
-      _RETURN_:
+      _RETURN_: 
         - _NAME_: REQUIRED_ISSUE_ID
           attr: $.message.issue.id
           _RETURN_: attr are present
@@ -4409,24 +4535,31 @@ _TESTS_:
             - CLOSED
             - INFO_PROVIDED
             - NEED_MORE_INFO
+
         - _NAME_: REQUIRED_RESPONDENT_SHORT_DESC
           attr: $.message.issue.issue_actions.respondent_actions[*].short_desc
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_AT
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_at
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_BY_PERSON
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_by.person.name
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_BY_ORG
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_by.org.name
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_ISSUE_CREATED_AT
           attr: $.message.issue.created_at
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_ISSUE_UPDATED_AT
           attr: $.message.issue.updated_at
           _RETURN_: attr are present
+
   on_issue_status:
     - _NAME_: REQUIRED_CONTEXT_FIELDS
       _RETURN_:
@@ -4434,12 +4567,10 @@ _TESTS_:
           attr: $.context.domain
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_COUNTRY
-          attr:
-            - $.context.location.country.code
+          attr: $.context.country
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_CITY
-          attr:
-            - $.context.location.city.code
+          attr: $.context.city
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_TRANSACTION_ID
           attr: $.context.transaction_id
@@ -4454,8 +4585,7 @@ _TESTS_:
           attr: $.context.timestamp
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_VERSION
-          attr:
-            - $.context.version
+          attr: $.context.core_version
           _RETURN_: attr are present
         - _NAME_: REQUIRED_CONTEXT_BAP_URI
           attr: $.context.bap_uri
@@ -4472,9 +4602,6 @@ _TESTS_:
         - _NAME_: REQUIRED_CONTEXT_TTL
           attr: $.context.ttl
           _RETURN_: attr are present
-        - _NAME_: VALID_CONTEXT_COUNTRY_CODE
-          attr: $.context.country
-          _RETURN_: attr are present
     - _NAME_: ISSUE_ON_ISSUE_STATUS_VALIDATION
       action:
         - on_issue_status
@@ -4482,6 +4609,7 @@ _TESTS_:
         - _NAME_: REQUIRED_ISSUE_ID
           attr: $.message.issue.id
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_ACTION
           attr: $.message.issue.issue_actions.respondent_actions[*].respondent_action
           _RETURN_: attr are present && attr all in enumList
@@ -4492,45 +4620,55 @@ _TESTS_:
             - CLOSED
             - INFO_PROVIDED
             - NEED_MORE_INFO
+
         - _NAME_: REQUIRED_RESPONDENT_SHORT_DESC
           attr: $.message.issue.issue_actions.respondent_actions[*].short_desc
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_AT
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_at
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_BY_PERSON
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_by.person.name
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESPONDENT_UPDATED_BY_ORG
           attr: $.message.issue.issue_actions.respondent_actions[*].updated_by.org.name
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_ISSUE_CREATED_AT
           attr: $.message.issue.created_at
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_ISSUE_UPDATED_AT
           attr: $.message.issue.updated_at
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_SHORT_DESC
-          attr:
-            - $.message.issue.resolution.short_desc
+          attr: $.message.issue.resolution.short_desc
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_LONG_DESC
-          attr:
-            - $.message.issue.resolution.long_desc
+          attr: $.message.issue.resolution.long_desc
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_ACTION_TRIGGERED
-          attr:
-            - $.message.issue.resolution.action_triggered
+          attr: $.message.issue.resolution.action_triggered
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_PROVIDER_TYPE
           attr: $.message.issue.resolution_provider.respondent_info.type
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_PROVIDER_ORG_NAME
           attr: $.message.issue.resolution_provider.respondent_info.organization.org.name
           _RETURN_: attr are present
+
         - _NAME_: REQUIRED_RESOLUTION_PROVIDER_PERSON_NAME
           attr: $.message.issue.resolution_provider.respondent_info.organization.person.name
-          _RETURN_: attr are present
+          _RETURN_: attr are present 
+
   on_update:
     - _NAME_: ON_UPDATE_CONTEXT
       _DESCRIPTION_: Validate on_update context
